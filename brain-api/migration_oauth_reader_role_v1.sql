@@ -1,4 +1,6 @@
--- DRAFT for Perplexity review (8 Dec 2026, Claude). NOT applied. Needs Ana's yes before it is applied.
+-- 8 Dec 2026: role created (step 1, migration create_role_oauth_reader) and function created (step 2,
+-- migration create_custom_access_token_hook_inactive), both with Ana's yes. Hook NOT enabled (step 3).
+-- Originally a DRAFT for Perplexity review (8 Dec 2026, Claude). Needs Ana's yes before it is applied.
 -- Purpose (Perplexity review 73792d9a, R1, option A): a token that Supabase Auth issues to an OAuth client (ChatGPT)
 -- must not be usable against Ana's app tables (profiles, journal_entries, user_settings, …) through the database API.
 -- How: a Custom Access Token Hook gives every OAuth-client token the role 'oauth_reader', which has no grants at all.
@@ -22,7 +24,8 @@ as $$
 declare
   claims jsonb := event->'claims';
 begin
-  if coalesce(event->>'client_id', '') <> '' then
+  -- APPLIED 8 Dec 2026 (step 2) in this form: client_id looked for at the top of the event and inside claims.
+  if coalesce(event->>'client_id', '') <> '' or coalesce(event->'claims'->>'client_id', '') <> '' then
     claims := jsonb_set(claims, '{role}', to_jsonb('oauth_reader'::text));
     return jsonb_set(event, '{claims}', claims);
   end if;
