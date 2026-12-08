@@ -1,0 +1,21 @@
+# Static checks only: type-check and lint the brain-api edge function. No secrets, no deploy.
+name: brain-api check
+on:
+  push:
+    branches: [chatgpt-oauth-readonly]
+    paths: ["brain-api/**", ".github/workflows/brain-api-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: deno check
+        run: deno check brain-api/index.ts
+      - name: deno lint
+        run: deno lint brain-api/index.ts
